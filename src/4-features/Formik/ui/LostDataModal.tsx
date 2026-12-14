@@ -1,10 +1,9 @@
 import { Box, Button, Modal } from '@mui/material';
-
-interface LostDataModalProps {
-    open: boolean;
-    onClose: () => void;
-    onLeave: () => void;
-}
+import { useFormikContext } from 'formik';
+import { useBlocker } from 'react-router';
+import { FORMS_LS_KEY } from '@/6-shared/config';
+import { clearLS } from '@/6-shared/lib';
+import { FORM_LS_KEY } from '../config';
 
 const style = {
     position: 'absolute',
@@ -20,11 +19,25 @@ const style = {
     pb: 3,
 };
 
-export const LostDataModal = ({ open, onClose, onLeave }: LostDataModalProps) => {
+export const LostDataModal = () => {
+    const { dirty, isSubmitting } = useFormikContext();
+
+    const blocker = useBlocker(dirty && !isSubmitting);
+
+    const closeModalHandler = () => {
+        blocker.reset?.();
+    };
+
+    const leavePageHandler = () => {
+        blocker.proceed?.();
+
+        clearLS({ key: FORMS_LS_KEY, subTitle: FORM_LS_KEY });
+    };
+
     return (
         <Modal
-            open={open}
-            onClose={onClose}
+            open={blocker.state === 'blocked'}
+            onClose={closeModalHandler}
             aria-labelledby="child-modal-title"
             aria-describedby="child-modal-description"
         >
@@ -32,10 +45,10 @@ export const LostDataModal = ({ open, onClose, onLeave }: LostDataModalProps) =>
                 <h2 id="child-modal-title">Вы уверены что хотите покинуть страницу?</h2>
                 <p id="child-modal-description">Введенная информация будет утеряна</p>
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                    <Button onClick={onClose} sx={{ mx: 1 }}>
+                    <Button onClick={closeModalHandler} sx={{ mx: 1 }}>
                         Остаться
                     </Button>
-                    <Button sx={{ mx: 1 }} variant="contained" color="error" onClick={onLeave}>
+                    <Button sx={{ mx: 1 }} variant="contained" color="error" onClick={leavePageHandler}>
                         Уйти
                     </Button>
                 </Box>

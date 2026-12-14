@@ -17,7 +17,7 @@ export const formHandler = <T extends object>(values: T) => {
         setTimeout(
             () => {
                 const rnd = Math.random();
-                if (rnd > 0.991) {
+                if (rnd > 0.5) {
                     resolve(values);
                 } else {
                     reject(new Error('Something goes wrong'));
