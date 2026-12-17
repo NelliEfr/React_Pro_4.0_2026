@@ -1,10 +1,17 @@
 import { Box, Typography } from '@mui/material';
-import { useState } from 'react';
+import { useRef, useState, type ComponentProps } from 'react';
 import { DayPickerWrapper } from '@/6-shared/ui/DayPicker';
 
 export const DomInteraction = () => {
     const [startDate, setStartDate] = useState<Date | undefined>(undefined);
     const [endDate, setEndDate] = useState<Date | undefined>(undefined);
+
+    const endDateInputRef = useRef<HTMLInputElement>(null);
+
+    const selectHandler: ComponentProps<typeof DayPickerWrapper>['onSelect'] = (newDate) => {
+        setStartDate(newDate);
+        endDateInputRef.current?.click();
+    };
 
     return (
         <Box>
@@ -13,8 +20,13 @@ export const DomInteraction = () => {
             </Typography>
 
             <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                <DayPickerWrapper label="Дата начала" selectedDay={startDate} onSelect={setStartDate} />
-                <DayPickerWrapper label="Дата окончания" selectedDay={endDate} onSelect={setEndDate} />
+                <DayPickerWrapper label="Дата начала" selectedDay={startDate} onSelect={selectHandler} />
+                <DayPickerWrapper
+                    ref={endDateInputRef}
+                    label="Дата окончания"
+                    selectedDay={endDate}
+                    onSelect={setEndDate}
+                />
             </Box>
         </Box>
     );

@@ -1,10 +1,11 @@
 import { Box, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
+import { usePrevValue } from '@/6-shared/lib/usePrevValue';
 
 export const PreviousValue = () => {
     const [value, setValue] = useState('');
 
-    const prevValue = value;
+    const prevValue = usePrevValue(value);
 
     const [value2, setValue2] = useState('');
 

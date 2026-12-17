@@ -1,10 +1,15 @@
 import { Box, TextField, Typography } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useThrottle } from '@/6-shared/lib/useThrottle';
 
 export const Throttle = () => {
     const [value, setValue] = useState('');
 
-    const throttleValue = value;
+    const throttleValue = useThrottle(value, 1000);
+
+    useEffect(() => {
+        console.log({ throttleValue });
+    }, [throttleValue]);
 
     return (
         <Box>
